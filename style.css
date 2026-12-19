@@ -162,3 +162,9 @@ footer a:hover{color:var(--text)}
 .welcome{background:linear-gradient(90deg,#132244,#0e1730);border-bottom:1px solid var(--line);padding:9px 0;text-align:center;font-size:14px;line-height:1.45}
 .welcome p{margin:0}
 .welcome a{color:var(--accent2);font-weight:700}
+
+/* solutions links in footer, chips as links */
+.foot-solutions{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 0;align-items:center;font-size:14px}
+.foot-solutions b{color:var(--text);margin-right:16px}
+a.chip{display:inline-block;color:var(--text)}
+a.chip:hover{border-color:var(--accent);text-decoration:none}
