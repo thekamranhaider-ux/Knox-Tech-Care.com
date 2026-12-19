@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Book a Demo | Knox Tech Care</title>
+<meta name="description" content="Book a demo of a Knox Tech Care voice receptionist, website chatbot, or both together, set up for your kind of business.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1730'/%3E%3Cpath d='M20 18h6v12l12-12h8L33 31l14 15h-8L26 35v11h-6z' fill='%235eead4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="index.html">Knox<span>Tech</span>Care</a>
+<nav><a href="index.html#how">How it works</a><a href="index.html#pricing">Pricing</a><a href="index.html#faq">FAQ</a><a href="demo.html">Book a demo</a><a href="contact.html">Contact</a><a class="btn nav-cta" href="https://aicanhandle.com/ai/knox-tech-care">Get Started</a></nav>
+</div></header>
+
+<main class="legal"><div class="wrap">
+<h1>Book a demo</h1>
+<p class="upd">Tell us what you'd like to see. We'll set it up for your kind of business and confirm a time by email.</p>
+
+<form id="demo-form" class="form" novalidate>
+<fieldset class="opts">
+<legend>Which demo would you like?</legend>
+<label class="opt"><input type="radio" name="demo_type" value="Voice receptionist" required><span><b>Voice receptionist</b>Hear it answer a call for your business and take a booking or order.</span></label>
+<label class="opt"><input type="radio" name="demo_type" value="Website chatbot"><span><b>Website chatbot</b>See it answer visitor questions and collect details on your website.</span></label>
+<label class="opt"><input type="radio" name="demo_type" value="Voice and chatbot together"><span><b>Voice and chatbot together</b>See both working from the same business information.</span></label>
+</fieldset>
+
+<div class="row">
+<label>Your name<input type="text" name="name" autocomplete="name" required></label>
+<label>Business name<input type="text" name="business" autocomplete="organization" required></label>
+</div>
+<div class="row">
+<label>Email<input type="email" name="email" autocomplete="email" required></label>
+<label>Phone <span class="opt-label">(optional)</span><input type="tel" name="phone" autocomplete="tel"></label>
+</div>
+<label>Type of business
+<select name="industry" required>
+<option value="" selected disabled>Choose one</option>
+<option>Restaurant</option>
+<option>Clinic</option>
+<option>Dental office</option>
+<option>Salon or spa</option>
+<option>Real estate</option>
+<option>Home services</option>
+<option>Auto shop</option>
+<option>Other</option>
+</select>
+</label>
+<label>Preferred day and time <span class="opt-label">(optional, include your time zone)</span><input type="text" name="when" placeholder="For example: Tuesday afternoon, Eastern time"></label>
+<label>Anything we should know? <span class="opt-label">(optional)</span><textarea name="notes" rows="3"></textarea></label>
+
+<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+<button class="btn" type="submit">Request my demo</button>
+<p class="note">We use these details only to arrange your demo. See our <a href="privacy.html">Privacy Policy</a>.</p>
+<p id="form-status" class="status" role="status" aria-live="polite"></p>
+</form>
+</div></main>
+
+<footer><div class="wrap">
+<div>&copy; 2026 Knox Tech Care LLC. All rights reserved.<br>1209 Mountain Road Pl NE, Ste R, Albuquerque, NM 87110<br><a href="mailto:support@knoxtechcare.com">support@knoxtechcare.com</a></div>
+<div><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="refund.html">Refund Policy</a><a href="contact.html">Contact</a></div>
+</div></footer>
+
+<script>
+  // Optional: paste a form service address here (for example a Formspree link) so requests
+  // arrive in your inbox without opening the visitor's email app. While empty, the form
+  // opens a ready-written email to support instead.
+  var DEMO_ENDPOINT = "";
+  var SUPPORT = "support@knoxtechcare.com";
+
+  var form = document.getElementById("demo-form");
+  var statusEl = document.getElementById("form-status");
+
+  // Preselect a demo from the link, for example demo.html?type=chat
+  var map = { voice: "Voice receptionist", chat: "Website chatbot", both: "Voice and chatbot together" };
+  var wanted = map[new URLSearchParams(location.search).get("type")];
+  if (wanted) {
+    var radio = form.querySelector('input[name="demo_type"][value="' + wanted + '"]');
+    if (radio) radio.checked = true;
+  }
+
+  function show(msg, ok) {
+    statusEl.textContent = msg;
+    statusEl.className = "status " + (ok ? "ok" : "err");
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = new FormData(form);
+    if (d.get("website")) return; // spam trap
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+
+    var lines = [
+      "Demo requested: " + d.get("demo_type"),
+      "Name: " + d.get("name"),
+      "Business: " + d.get("business"),
+      "Type of business: " + d.get("industry"),
+      "Email: " + d.get("email"),
+      "Phone: " + (d.get("phone") || "-"),
+      "Preferred time: " + (d.get("when") || "-"),
+      "Notes: " + (d.get("notes") || "-")
+    ];
+    var subject = "Demo request: " + d.get("demo_type") + " (" + d.get("business") + ")";
+
+    function viaEmail() {
+      location.href = "mailto:" + SUPPORT + "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(lines.join("\n"));
+      show("Your email app should open with your request filled in. Press send to finish. If nothing opened, email us at " + SUPPORT + ".", true);
+    }
+
+    if (!DEMO_ENDPOINT) { viaEmail(); return; }
+
+    show("Sending...", true);
+    d.set("_subject", subject);
+    fetch(DEMO_ENDPOINT, { method: "POST", body: d, headers: { "Accept": "application/json" } })
+      .then(function (r) {
+        if (!r.ok) throw new Error("bad status");
+        form.reset();
+        show("Thanks. We've received your request and will email you to confirm a time.", true);
+      })
+      .catch(function () {
+        show("We couldn't send that. Email us at " + SUPPORT + " and we'll set it up.", false);
+      });
+  });
+</script>
+</body>
+</html>
