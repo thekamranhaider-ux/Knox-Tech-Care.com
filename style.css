@@ -157,3 +157,8 @@ footer a:hover{color:var(--text)}
 /* logo image */
 .logo{display:flex;align-items:center}
 .logo img{display:block;height:46px;width:auto;border-radius:8px}
+
+/* welcome note */
+.welcome{background:linear-gradient(90deg,#132244,#0e1730);border-bottom:1px solid var(--line);padding:9px 0;text-align:center;font-size:14px;line-height:1.45}
+.welcome p{margin:0}
+.welcome a{color:var(--accent2);font-weight:700}
