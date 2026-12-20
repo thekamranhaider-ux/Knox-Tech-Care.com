@@ -118,9 +118,23 @@
 <p class="eyebrow">Pricing</p>
 <h2>One simple plan</h2>
 <p class="sub">Clear monthly pricing, no long-term contract.</p>
-<div class="card price">
+<div class="card price" id="offer-card" data-offer-end="2027-02-01T06:59:59Z" data-spots-total="10" data-spots-taken="0">
+<span class="sale-badge offer-only">NEW YEAR SALE</span>
 <span class="tag">AI RECEPTIONIST</span>
-<div class="amt">$599<small> / month</small></div>
+<div class="amt"><span class="was offer-only">$599</span>$299<small> / month</small></div>
+<div class="countdown offer-only" id="countdown">
+<p class="cd-label">Offer ends January 31, 2027</p>
+<div class="cd-grid" id="cd-grid" hidden>
+<div><b id="cd-d">0</b><span>days</span></div>
+<div><b id="cd-h">0</b><span>hours</span></div>
+<div><b id="cd-m">0</b><span>min</span></div>
+<div><b id="cd-s">0</b><span>sec</span></div>
+</div>
+</div>
+<div class="spots offer-only">
+<p class="spots-text">First 10 clients only: <b id="spots-left">10</b> of 10 spots open</p>
+<div class="dots" id="spot-dots" aria-hidden="true"></div>
+</div>
 <ul>
 <li>AI phone agent built for your business</li>
 <li>Answers inbound calls 24/7</li>
@@ -129,6 +143,7 @@
 <li>Setup support and ongoing adjustments</li>
 </ul>
 <a class="btn" href="https://aicanhandle.com/ai/knox-tech-care">Get Started</a>
+<p class="note offer-only">New Year offer: $299/month for new clients who sign up by January 31, 2027. Limited to our first 10 clients. Regular price is $599/month.</p>
 <p class="note">Call usage is billed separately. An initial deposit is required before activation. See our <a href="terms.html">Terms</a> and <a href="refund.html">Refund Policy</a>.</p>
 <p class="note">Want to see it first? <a href="demo.html">Book a demo</a>.</p>
 </div>
@@ -138,7 +153,8 @@
 <p class="eyebrow">FAQ</p>
 <h2>Questions, answered</h2>
 <p class="sub">Everything you need to know before getting started.</p>
-<details><summary>What does the $599/month include?</summary><p>It covers the AI receptionist service, setup and ongoing support. Call usage is charged separately, based on how many calls the agent handles.</p></details>
+<details><summary>What does the monthly plan include?</summary><p>It covers the AI receptionist service, setup and ongoing support. Call usage is charged separately, based on how many calls the agent handles.</p></details>
+<details class="offer-only"><summary>How does the New Year offer work?</summary><p>New clients who sign up by January 31, 2027 pay $299/month instead of the regular $599/month. The offer is limited to our first 10 clients and ends earlier if all 10 spots are taken. Call usage is billed separately and an initial deposit is required before activation.</p></details>
 <details><summary>Can it book appointments or take orders?</summary><p>Yes. The agent collects customer details, takes orders and bookings, and answers common questions based on the information you provide.</p></details>
 <details><summary>What is an AI answering service?</summary><p>An AI answering service picks up your business calls with an AI voice instead of sending callers to voicemail. Knox Tech Care's receptionist books appointments, takes orders and answers common questions, at any hour.</p></details>
 <details><summary>Can I see a demo first?</summary><p>Yes. <a href="demo.html">Book a demo</a> and choose a voice receptionist, a website chatbot, or both together. We set it up for your kind of business and confirm a time by email.</p></details>
@@ -160,5 +176,43 @@
 <div><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="refund.html">Refund Policy</a><a href="contact.html">Contact</a></div>
 <div class="foot-solutions"><b>Solutions</b><a href="ai-receptionist-for-restaurants.html">Restaurants</a><a href="ai-receptionist-for-salons.html">Salons and spas</a><a href="ai-receptionist-for-hvac.html">HVAC and home services</a><a href="ai-receptionist-for-dental-offices.html">Dental offices</a><a href="ai-receptionist-for-clinics.html">Clinics</a><a href="ai-receptionist-for-real-estate.html">Real estate and property</a></div>
 </div></footer>
+<script>
+(function(){
+var root=document.documentElement,card=document.getElementById('offer-card');
+if(!card)return;
+var end=Date.parse(card.getAttribute('data-offer-end'));
+var total=parseInt(card.getAttribute('data-spots-total'),10)||0;
+var taken=parseInt(card.getAttribute('data-spots-taken'),10)||0;
+var left=Math.max(total-taken,0);
+function endOffer(){
+ root.classList.add('offer-over');
+ var amt=card.querySelector('.amt');
+ if(amt)amt.innerHTML='$599<small> / month</small>';
+}
+if(!(end>0)||Date.now()>=end||left<=0){endOffer();return;}
+var leftEl=document.getElementById('spots-left');
+if(leftEl)leftEl.textContent=left;
+var dots=document.getElementById('spot-dots');
+if(dots){
+ for(var i=0;i<total;i++){var d=document.createElement('i');if(i<taken)d.className='taken';dots.appendChild(d);}
+}
+var grid=document.getElementById('cd-grid');
+var el={d:document.getElementById('cd-d'),h:document.getElementById('cd-h'),m:document.getElementById('cd-m'),s:document.getElementById('cd-s')};
+function pad(n){return n<10?'0'+n:''+n;}
+var timer;
+function tick(){
+ var diff=end-Date.now();
+ if(diff<=0){clearInterval(timer);endOffer();return;}
+ var s=Math.floor(diff/1000);
+ el.d.textContent=Math.floor(s/86400);
+ el.h.textContent=pad(Math.floor(s%86400/3600));
+ el.m.textContent=pad(Math.floor(s%3600/60));
+ el.s.textContent=pad(s%60);
+}
+tick();
+if(grid)grid.hidden=false;
+timer=setInterval(tick,1000);
+})();
+</script>
 </body>
 </html>
