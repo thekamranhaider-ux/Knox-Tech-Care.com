@@ -322,3 +322,6 @@ section.dark a{color:#cfc4ff}
 section.final{background:radial-gradient(800px 320px at 50% 0%,rgba(124,92,255,.45),transparent),#0d0b22}
 section.final .btn{background:#fff;color:var(--ink);box-shadow:none}
 section.final .btn.ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.3)}
+
+/* full poster images on industry pages */
+.banner.poster img{max-width:640px;margin:0 auto;height:auto}
