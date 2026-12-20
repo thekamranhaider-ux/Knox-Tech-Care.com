@@ -168,3 +168,22 @@ footer a:hover{color:var(--text)}
 .foot-solutions b{color:var(--text);margin-right:16px}
 a.chip{display:inline-block;color:var(--text)}
 a.chip:hover{border-color:var(--accent);text-decoration:none}
+
+/* New Year offer */
+.price{position:relative}
+.sale-badge{display:inline-block;background:linear-gradient(135deg,#f59e0b,#f97316);color:#1a1205;font-size:12px;font-weight:800;letter-spacing:.8px;padding:5px 12px;border-radius:999px;margin-bottom:10px}
+.price .amt .was{font-size:28px;font-weight:600;color:var(--muted);text-decoration:line-through;margin-right:10px;letter-spacing:0}
+.countdown{margin:10px 0 4px}
+.cd-label{color:var(--muted);font-size:13px;margin-bottom:8px}
+.cd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:320px;margin:0 auto}
+.cd-grid[hidden]{display:none}
+.cd-grid div{background:rgba(79,140,255,.1);border:1px solid var(--line);border-radius:12px;padding:8px 4px}
+.cd-grid b{display:block;font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.cd-grid span{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+.spots{margin:14px 0 2px}
+.spots-text{font-size:14px;color:#cdd8f0;margin-bottom:8px}
+.spots-text b{color:var(--accent2)}
+.dots{display:flex;justify-content:center;gap:6px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--accent2);display:inline-block}
+.dots i.taken{background:transparent;border:2px solid var(--line)}
+.offer-over .offer-only{display:none!important}
