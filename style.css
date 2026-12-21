@@ -386,3 +386,13 @@ section.final .btn.ghost{background:transparent;color:#fff;border-color:rgba(255
 /* wide article header image and 3-up post grid */
 .article .art-img.wide{max-width:100%;margin:22px 0 30px}
 @media(min-width:821px){.grid.three.posts{grid-template-columns:repeat(3,1fr)}}
+
+/* centered stacked footer: pages, solutions, social, copyright, address */
+footer .wrap.foot-stack{flex-direction:column;align-items:center;text-align:center;gap:16px}
+.foot-stack .foot-pages{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 0}
+.foot-stack .foot-solutions{flex-basis:auto;justify-content:center}
+.foot-stack .foot-solutions b{margin-right:16px}
+.foot-stack .foot-copy{margin-top:6px}
+.foot-stack .foot-addr{font-size:13px;line-height:1.7}
+.foot-stack .foot-addr a{margin-right:0}
+@media(max-width:600px){footer a{margin-right:12px}.foot-stack .foot-solutions b{flex-basis:100%;margin:0 0 4px}}
