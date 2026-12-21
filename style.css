@@ -353,3 +353,8 @@ section.final .btn.ghost{background:transparent;color:#fff;border-color:rgba(255
   .hero::before,.hero .call,.hero-img,.dot,.hero h1 em{animation:none}
   .niche:hover img,.stat:hover,.btn:hover{transform:none}
 }
+
+/* footer social icons */
+.foot-solutions a.soc{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-right:8px;border:1px solid var(--line);border-radius:50%}
+.foot-solutions a.soc svg{display:block}
+.foot-solutions a.soc:hover{border-color:var(--accent);color:var(--text);text-decoration:none}
