@@ -34,7 +34,7 @@
 
 <main class="legal"><div class="wrap">
 <h1>Book a demo</h1>
-<p class="upd">Tell us what you'd like to see. We'll set it up for your kind of business and confirm a time by email.</p>
+<p class="upd">Tell us what you'd like to see. We'll set it up for your kind of business and email you the details.</p>
 
 <form id="demo-form" class="form" novalidate>
 <fieldset class="opts">
@@ -116,8 +116,8 @@
   try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (err) {}
   document.getElementById("tz-field").value = tz;
   document.getElementById("tz-hint").textContent = tz
-    ? "Your time zone: " + tz + ". We'll confirm the time by email."
-    : "We'll confirm the time by email.";
+    ? "Your time zone: " + tz
+    : "";
   function pad(n) { return String(n).padStart(2, "0"); }
   var now = new Date();
   document.getElementById("when").min = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) +
@@ -205,8 +205,8 @@
         if (!r.ok) throw new Error("bad status");
         form.reset();
         document.getElementById("tz-field").value = tz;
-        show("Request sent. We'll email you to confirm a time.", true);
-        openModal(true, "Request sent", "Thank you! We've received your demo request. We'll email you shortly to confirm a time.");
+        show("Request sent. We'll email you shortly.", true);
+        openModal(true, "Request sent", "Thank you! We've received your demo request and will email you shortly.");
       })
       .catch(function () {
         show("We couldn't send that. Email us at " + SUPPORT + " and we'll set it up.", false);
