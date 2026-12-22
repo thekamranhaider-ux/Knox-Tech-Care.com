@@ -134,9 +134,9 @@ footer a:hover{color:var(--text)}
 .card .more{margin-top:12px;font-weight:600}
 .form{display:grid;gap:18px;max-width:640px}
 .form label{display:block;font-weight:600;font-size:15px;color:var(--text)}
-.form label input[type=text],.form label input[type=email],.form label input[type=tel],.form label select,.form label textarea{display:block;margin-top:6px}
+.form label input[type=text],.form label input[type=email],.form label input[type=tel],.form label input[type=datetime-local],.form label select,.form label textarea{display:block;margin-top:6px}
 .form .opt-label{font-weight:400;color:var(--muted)}
-.form input[type=text],.form input[type=email],.form input[type=tel],.form select,.form textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--text);font:inherit;font-weight:400}
+.form input[type=text],.form input[type=email],.form input[type=tel],.form input[type=datetime-local],.form select,.form textarea{width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;color:var(--text);font:inherit;font-weight:400}
 .form input:focus-visible,.form select:focus-visible,.form textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .form .row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .opts{border:0;display:grid;gap:10px}
@@ -299,7 +299,7 @@ summary{color:var(--ink)}
 .ftxt li{color:#3b3b55}
 .ftxt li::before{color:var(--accent)}
 .legal p,.legal li{color:#3b3b55}
-.form input[type=text],.form input[type=email],.form input[type=tel],.form select,.form textarea{background:#fff;color:var(--ink)}
+.form input[type=text],.form input[type=email],.form input[type=tel],.form input[type=datetime-local],.form select,.form textarea{background:#fff;color:var(--ink)}
 .opt:has(input:checked){background:#f4f0ff}
 .status.ok{color:#15803d}
 footer{background:#faf9ff;border-top:1px solid var(--line)}
@@ -397,3 +397,13 @@ footer .wrap.foot-stack{flex-direction:column;align-items:center;text-align:cent
 .foot-stack .foot-addr a{margin-right:0}
 @media(max-width:600px){footer a{margin-right:12px}.foot-stack .foot-solutions b{flex-basis:100%;margin:0 0 4px}}
 .form .hint{font-size:13px;color:var(--muted);margin:-6px 0 0;line-height:1.5}
+.form input[type=datetime-local]{min-height:48px;text-align:left;font-family:inherit}
+.modal{position:fixed;inset:0;background:rgba(15,16,32,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1000}
+.modal[hidden]{display:none}
+.modal-box{background:var(--card);color:var(--text);max-width:420px;width:100%;border-radius:20px;padding:30px 26px 26px;text-align:center;box-shadow:0 24px 70px rgba(15,16,32,.35)}
+.modal-box h2{font-size:22px;margin:14px 0 8px}
+.modal-box p{color:var(--muted);margin-bottom:22px}
+.modal-icon{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:30px;font-weight:700;color:#fff}
+.modal-icon.ok{background:#16a34a}
+.modal-icon.err{background:#dc2626}
+.modal-box .btn{border:0;cursor:pointer;font-family:inherit;min-width:120px}

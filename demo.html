@@ -70,7 +70,9 @@
 <option>Other</option>
 </select>
 </label>
-<label>Preferred day and time <span class="opt-label">(include your time zone)</span><input type="text" name="when" placeholder="For example: Tuesday afternoon, Eastern time" required></label>
+<label>Preferred date and time <span class="opt-label">(pick from the calendar and clock)</span><input type="datetime-local" name="when" id="when" required></label>
+<p class="hint" id="tz-hint"></p>
+<input type="hidden" name="timezone" id="tz-field">
 <label>Anything we should know? <span class="opt-label">(optional)</span><textarea name="notes" rows="3"></textarea></label>
 
 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
@@ -89,6 +91,15 @@
 <div class="foot-addr">1209 Mountain Road Pl NE, Ste R, Albuquerque, NM 87110<br><a href="mailto:support@knoxtechcare.com">support@knoxtechcare.com</a></div>
 </div></footer>
 
+<div class="modal" id="result-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-text" hidden>
+<div class="modal-box">
+<div class="modal-icon" id="modal-icon" aria-hidden="true"></div>
+<h2 id="modal-title"></h2>
+<p id="modal-text"></p>
+<button class="btn" type="button" id="modal-ok">OK</button>
+</div>
+</div>
+
 <script>
   // Optional: paste a form service address here (for example a Formspree link) so requests
   // arrive in your inbox without opening the visitor's email app. While empty, the form
@@ -98,6 +109,41 @@
 
   var form = document.getElementById("demo-form");
   var statusEl = document.getElementById("form-status");
+  var submitBtn = form.querySelector('button[type="submit"]');
+
+  // Time zone and earliest selectable time come from the visitor's own device
+  var tz = "";
+  try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (err) {}
+  document.getElementById("tz-field").value = tz;
+  document.getElementById("tz-hint").textContent = tz
+    ? "Your time zone: " + tz + ". We'll confirm the time by email."
+    : "We'll confirm the time by email.";
+  function pad(n) { return String(n).padStart(2, "0"); }
+  var now = new Date();
+  document.getElementById("when").min = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) +
+    "T" + pad(now.getHours()) + ":" + pad(now.getMinutes());
+
+  // Confirmation popup
+  var modal = document.getElementById("result-modal");
+  var okBtn = document.getElementById("modal-ok");
+  function openModal(ok, title, text) {
+    document.getElementById("modal-title").textContent = title;
+    document.getElementById("modal-text").textContent = text;
+    var icon = document.getElementById("modal-icon");
+    icon.textContent = ok ? "\u2713" : "!";
+    icon.className = "modal-icon " + (ok ? "ok" : "err");
+    modal.hidden = false;
+    document.body.style.overflow = "hidden";
+    okBtn.focus();
+  }
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = "";
+    submitBtn.focus();
+  }
+  okBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
 
   // Preselect a demo from the link, for example demo.html?type=chat
   var map = { voice: "Voice receptionist", chat: "Website chatbot", both: "Voice and chatbot together" };
@@ -118,6 +164,16 @@
     if (d.get("_gotcha")) return; // spam trap
     if (!form.checkValidity()) { form.reportValidity(); return; }
 
+    var whenText = d.get("when");
+    try {
+      var wd = new Date(d.get("when"));
+      if (!isNaN(wd)) {
+        whenText = wd.toLocaleString("en-US", { weekday: "short", year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) +
+          (tz ? " (" + tz + ")" : "");
+      }
+    } catch (err) {}
+    d.set("when_readable", whenText);
+
     var lines = [
       "Demo requested: " + d.get("demo_type"),
       "Name: " + d.get("name"),
@@ -127,7 +183,7 @@
       "Phone: " + d.get("phone"),
       "WhatsApp: " + d.get("whatsapp"),
       "Website: " + (d.get("website") || "-"),
-      "Preferred time: " + d.get("when"),
+      "Preferred time: " + whenText,
       "Notes: " + (d.get("notes") || "-")
     ];
     var subject = "Demo request: " + d.get("demo_type") + " (" + d.get("business") + ")";
@@ -141,15 +197,24 @@
     if (!DEMO_ENDPOINT) { viaEmail(); return; }
 
     show("Sending...", true);
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Sending...";
     d.set("_subject", subject);
     fetch(DEMO_ENDPOINT, { method: "POST", body: d, headers: { "Accept": "application/json" } })
       .then(function (r) {
         if (!r.ok) throw new Error("bad status");
         form.reset();
-        show("Thanks. We've received your request and will email you to confirm a time.", true);
+        document.getElementById("tz-field").value = tz;
+        show("Request sent. We'll email you to confirm a time.", true);
+        openModal(true, "Request sent", "Thank you! We've received your demo request. We'll email you shortly to confirm a time.");
       })
       .catch(function () {
         show("We couldn't send that. Email us at " + SUPPORT + " and we'll set it up.", false);
+        openModal(false, "Couldn't send your request", "Something went wrong. Please try again, or email us at " + SUPPORT + " and we'll set it up.");
+      })
+      .finally(function () {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Request my demo";
       });
   });
 </script>
