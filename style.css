@@ -396,3 +396,4 @@ footer .wrap.foot-stack{flex-direction:column;align-items:center;text-align:cent
 .foot-stack .foot-addr{font-size:13px;line-height:1.7}
 .foot-stack .foot-addr a{margin-right:0}
 @media(max-width:600px){footer a{margin-right:12px}.foot-stack .foot-solutions b{flex-basis:100%;margin:0 0 4px}}
+.form .hint{font-size:13px;color:var(--muted);margin:-6px 0 0;line-height:1.5}

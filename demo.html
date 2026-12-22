@@ -49,8 +49,13 @@
 </div>
 <div class="row">
 <label>Email<input type="email" name="email" autocomplete="email" required></label>
-<label>Phone <span class="opt-label">(optional)</span><input type="tel" name="phone" autocomplete="tel"></label>
+<label>Phone number<input type="tel" name="phone" autocomplete="tel" placeholder="Include country code, e.g. +1 555 123 4567" required></label>
 </div>
+<div class="row">
+<label>WhatsApp number<input type="tel" name="whatsapp" autocomplete="tel" placeholder="Include country code" required></label>
+<label>Website <span class="opt-label">(optional)</span><input type="text" name="website" inputmode="url" autocomplete="url" placeholder="yourbusiness.com"></label>
+</div>
+<p class="hint">If you have a website, please share it. It helps us understand your business, so we can prepare an instant demo for you and email it to you. If you don't have a website, that's fine, just leave it empty.</p>
 <label>Type of business
 <select name="industry" required>
 <option value="" selected disabled>Choose one</option>
@@ -64,10 +69,10 @@
 <option>Other</option>
 </select>
 </label>
-<label>Preferred day and time <span class="opt-label">(optional, include your time zone)</span><input type="text" name="when" placeholder="For example: Tuesday afternoon, Eastern time"></label>
+<label>Preferred day and time <span class="opt-label">(include your time zone)</span><input type="text" name="when" placeholder="For example: Tuesday afternoon, Eastern time" required></label>
 <label>Anything we should know? <span class="opt-label">(optional)</span><textarea name="notes" rows="3"></textarea></label>
 
-<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="_gotcha" tabindex="-1" autocomplete="off"></label></div>
 
 <button class="btn" type="submit">Request my demo</button>
 <p class="note">We use these details only to arrange your demo. See our <a href="privacy.html">Privacy Policy</a>.</p>
@@ -109,7 +114,7 @@
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var d = new FormData(form);
-    if (d.get("website")) return; // spam trap
+    if (d.get("_gotcha")) return; // spam trap
     if (!form.checkValidity()) { form.reportValidity(); return; }
 
     var lines = [
@@ -118,8 +123,10 @@
       "Business: " + d.get("business"),
       "Type of business: " + d.get("industry"),
       "Email: " + d.get("email"),
-      "Phone: " + (d.get("phone") || "-"),
-      "Preferred time: " + (d.get("when") || "-"),
+      "Phone: " + d.get("phone"),
+      "WhatsApp: " + d.get("whatsapp"),
+      "Website: " + (d.get("website") || "-"),
+      "Preferred time: " + d.get("when"),
       "Notes: " + (d.get("notes") || "-")
     ];
     var subject = "Demo request: " + d.get("demo_type") + " (" + d.get("business") + ")";
