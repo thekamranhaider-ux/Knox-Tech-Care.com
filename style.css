@@ -407,3 +407,10 @@ footer .wrap.foot-stack{flex-direction:column;align-items:center;text-align:cent
 .modal-icon.ok{background:#16a34a}
 .modal-icon.err{background:#dc2626}
 .modal-box .btn{border:0;cursor:pointer;font-family:inherit;min-width:120px}
+
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:18px 0 6px;align-items:stretch}
+.plans .price{max-width:none;margin:0;display:flex;flex-direction:column;padding:28px 22px}
+.plans .price ul{flex:1}
+.plans .price .amt{font-size:46px}
+.plans .price.featured{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
+@media(max-width:860px){.plans{grid-template-columns:1fr;max-width:480px;margin-left:auto;margin-right:auto}}
