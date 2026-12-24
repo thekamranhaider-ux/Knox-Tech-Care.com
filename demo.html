@@ -211,6 +211,11 @@
     fetch(DEMO_ENDPOINT, { method: "POST", body: d, headers: { "Accept": "application/json" } })
       .then(function (r) {
         if (!r.ok) throw new Error("bad status");
+        try {
+          if (typeof gtag === "function") {
+            gtag("event", "conversion", { "send_to": "AW-18648024629/J0j-CM6EvtIdELWMibxF", "value": 1.0, "currency": "PKR" });
+          }
+        } catch (e) {}
         form.reset();
         document.getElementById("tz-field").value = tz;
         show("Request sent. We'll email you shortly.", true);
