@@ -53,6 +53,11 @@
 .hub-cta{margin:46px 0 10px;padding:34px;border-radius:22px;background:linear-gradient(135deg,#6d4aff,#4f8cff);color:#fff}
 .hub-cta h2{color:#fff;margin:0 0 8px;font-size:clamp(24px,3.4vw,32px)}.hub-cta p{margin:0 0 18px;color:#fff;opacity:.92}.hub-cta .btn{background:#fff;color:#2b1d7a;box-shadow:none}
 .crumbs{font-size:14px;color:var(--muted);margin:0 0 14px}.crumbs a{color:var(--muted)}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}.acts .btn{border:0;cursor:pointer;font-family:inherit;font-size:15px}.acts .btn.ghost{border:1px solid var(--line)}
+.chk details.fix{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:#fff;border:1px solid var(--line)}.chk details.fix summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:14px}
+.chk details.fix ol{margin:10px 0 0!important;padding-left:20px!important}.chk details.fix li{display:list-item;border:0;padding:2px 0;color:var(--muted)!important;font-size:14px}
+.chk details.fix pre{margin:10px 0 0;padding:12px;border-radius:10px;background:#0f1020;color:#e8e6ff;font-size:12.5px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.chk details.fix .copy{margin-top:8px;border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 12px;font:inherit;font-size:13px;cursor:pointer}
 .btn[disabled]{opacity:.6;cursor:wait}
 .err{color:#b91c1c;margin-top:12px;font-weight:600}
 .chk{list-style:none;padding:0!important;margin:16px 0 0!important}.chk li{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--line);color:var(--text)!important;margin:0!important}
@@ -103,6 +108,8 @@
 <p><strong>Pass</strong> means the signal looks fine. <strong>Warning</strong> means it is present but could be improved or is worth a look. <strong>Fail</strong> means something important is missing or blocking. The score is a simple summary of the checks and is not a ranking prediction.</p>
 <h2>A meta tag checker, meta description checker and title tag checker in one</h2>
 <p>If you only need to check a title tag or meta description length, the checker shows the exact text and character count for both, so you can compare them with the recommended ranges.</p>
+<h2>Fix guides and PDF report</h2>
+<p>Every warning and fail comes with a short "How to fix" guide and, where it helps, a code example you can copy. Use the Download PDF report button to save the whole report with the fixes, so you can share it with your developer or client.</p>
 <h2>Limits of this tool</h2>
 <p>It reads one page at a time, and only the HTML the server returns. It does not measure speed, rankings or backlinks. For a full audit of a whole site you will also want Google Search Console and a crawler.</p>
 <h2>Frequently asked questions</h2>
@@ -124,23 +131,88 @@
 function g(){try{if(window.gtag){gtag.apply(null,arguments)}}catch(e){}}
 var $=function(i){return document.getElementById(i)};
 var form=$('seo-form'),out=$('seo-out'),err=$('seo-err'),btn=$('seo-go');
-var LAB={pass:'Pass',warn:'Warning',fail:'Fail'};
+var LAB={pass:'Pass',warn:'Warning',fail:'Fail'},ORDER={fail:0,warn:1,pass:2};
+var last=null;
+var FIX={
+status:{s:['Open the page in a private browser window and check it loads without an error.','If it shows a 404 or 5xx error, fix the page or set up a redirect to the right page.','Make sure the final address returns HTTP 200.']},
+https:{s:['Install an SSL certificate (most hosts such as Vercel, Netlify or Cloudflare offer one free).','Redirect every http:// address to its https:// version.','Update internal links, canonical tags and your sitemap to use https://.']},
+redirects:{s:['Link directly to the final address instead of one that redirects.','Where possible, make an old address redirect once to the final page, not through a chain.','Update your sitemap and internal links to the final address.']},
+title:{s:['Write a unique title for this page, roughly 30 to 60 characters.','Put the main topic first and the brand name last.','Add it inside the head of the page.'],c:'<title>AI Receptionist for Restaurants | Your Brand</title>'},
+description:{s:['Write a summary of the page in roughly 70 to 160 characters.','Say what the visitor gets and give a reason to click.','Make it different on every page.'],c:'<meta name="description" content="Answer every restaurant call, take bookings and share opening hours with an AI receptionist. See how it works.">'},
+h1:{s:['Use exactly one H1 on the page that states the main topic.','Turn extra H1 headings into H2 headings.','Keep the H1 close to the title tag in meaning.'],c:'<h1>AI Receptionist for Restaurants</h1>'},
+h2:{s:['Split the content into sections and give each one an H2 heading.','Use plain wording that people might search for, such as questions or topics.'],c:'<h2>How it works</h2>\n<h2>Pricing</h2>'},
+canonical:{s:['Add a canonical link in the head that points to the preferred address of this page.','Use the full https:// address, the same one you want to appear in search.'],c:'<link rel="canonical" href="https://www.example.com/this-page">'},
+robots:{s:['Remove the noindex directive from the robots meta tag or the X-Robots-Tag header if this page should appear in search.','Check your CMS or site settings for a "discourage search engines" option.','Request indexing in Google Search Console afterwards.'],c:'<meta name="robots" content="index, follow">'},
+viewport:{s:['Add the viewport tag to the head of every page.','Test the page on a phone.'],c:'<meta name="viewport" content="width=device-width, initial-scale=1">'},
+lang:{s:['Add a lang attribute with the page language to the html tag.'],c:'<html lang="en">'},
+og:{s:['Add Open Graph tags to the head: title, description and a 1200x630 image.','Test the link in a chat app or a social post preview.'],c:'<meta property="og:title" content="Page title">\n<meta property="og:description" content="Short summary">\n<meta property="og:image" content="https://www.example.com/share.jpg">\n<meta property="og:url" content="https://www.example.com/page">'},
+twitter:{s:['Add a Twitter/X card tag. It can reuse your Open Graph title, description and image.'],c:'<meta name="twitter:card" content="summary_large_image">'},
+alt:{s:['Give every meaningful image a short description in the alt attribute.','Use alt="" for purely decorative images.','Describe what is in the image. Do not stuff keywords.'],c:'<img src="team.jpg" alt="Receptionist answering a customer call" width="800" height="600">'},
+links:{s:['Link to your other relevant pages from this page using clear link text.','Add a few links to trustworthy outside sources where they help the reader.']},
+schema:{s:['Add JSON-LD structured data that fits the page, for example Organization, Article, Product or FAQPage.','Test it with Google Rich Results Test and validator.schema.org.'],c:'<script type="application/ld+json">\n{"@context":"https://schema.org","@type":"Organization","name":"Your Brand","url":"https://www.example.com/"}\n<\/script>'},
+words:{s:['Cover the topic fully: answer the questions a visitor would have.','Add useful sections, examples and a short FAQ rather than filler.','Make sure the text is in the HTML and not only loaded by JavaScript.']}
+};
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function fixBlock(id){
+var f=FIX[id];if(!f)return null;
+var d=el('details','fix');d.appendChild(el('summary',null,'How to fix'));
+var ol=el('ol');f.s.forEach(function(x){ol.appendChild(el('li',null,x))});d.appendChild(ol);
+if(f.c){var pre=el('pre',null,f.c);d.appendChild(pre);var cb=el('button','copy','Copy example');cb.type='button';
+cb.addEventListener('click',function(){var done=function(){cb.textContent='Copied'};try{navigator.clipboard.writeText(f.c).then(done,done)}catch(e){}});d.appendChild(cb)}
+return d}
 function render(d){
+last=d;
 out.textContent='';out.hidden=false;
 var r=el('div','result');var s=el('div','score');var b=el('div');
-b.appendChild(el('span',null,'SEO score for this page'));b.lastChild.style.cssText='color:var(--muted);font-size:14px';
+var cap=el('span',null,'SEO score for this page');cap.style.cssText='color:var(--muted);font-size:14px';b.appendChild(cap);
 b.appendChild(el('div','big',d.score+'/100'));s.appendChild(b);r.appendChild(s);
 var row=el('div','row');
 [['pass','Passed'],['warn','Warnings'],['fail','Failed']].forEach(function(k){var c=el('div');c.appendChild(el('b',null,String(d.counts[k[0]])));c.appendChild(el('span',null,k[1]));row.appendChild(c)});
 r.appendChild(row);
 var p=el('p','note','Checked: '+d.finalUrl+' ('+d.responseMs+' ms)'+(d.truncated?'. Only the first 1 MB of the page was read.':''));p.style.overflowWrap='anywhere';r.appendChild(p);
+var act=el('div','acts');
+var pb=el('button','btn','Download PDF report');pb.type='button';pb.id='seo-pdf';pb.addEventListener('click',pdf);act.appendChild(pb);
+var hc=el('a','btn ghost','Need help fixing this? Contact us');hc.href='/contact.html';hc.addEventListener('click',function(){g('event','tool_cta_click',{tool_name:'seo_checker',cta:'need_help'})});act.appendChild(hc);
+r.appendChild(act);
 var ul=el('ul','chk');
-d.checks.forEach(function(c){var li=el('li');li.appendChild(el('span','pill '+c.status,LAB[c.status]));var w=el('div');w.appendChild(el('b',null,c.label));if(c.value)w.appendChild(el('span','v',c.value));if(c.status!=='pass')w.appendChild(el('small',null,c.tip));li.appendChild(w);ul.appendChild(li)});
+d.checks.slice().sort(function(a,b){return ORDER[a.status]-ORDER[b.status]}).forEach(function(c){var li=el('li');li.appendChild(el('span','pill '+c.status,LAB[c.status]));var w=el('div');w.appendChild(el('b',null,c.label));if(c.value)w.appendChild(el('span','v',c.value));if(c.status!=='pass'){w.appendChild(el('small',null,c.tip));var fb=fixBlock(c.id);if(fb)w.appendChild(fb)}li.appendChild(w);ul.appendChild(li)});
 r.appendChild(ul);
 r.appendChild(el('p','note','Only on-page HTML signals are checked. Rankings, backlinks, speed and JavaScript-rendered content are not.'));
 out.appendChild(r);
 }
+function loadPdf(cb){
+if(window.jspdf){return cb()}
+var s=document.createElement('script');s.src='/vendor/jspdf.umd.min.js';s.onload=cb;s.onerror=function(){err.textContent='Could not load the PDF tool. Please try again.';err.hidden=false};document.head.appendChild(s)}
+function pdf(){
+if(!last)return;var d=last,pb=$('seo-pdf');pb.disabled=true;
+g('event','tool_use',{tool_name:'seo_checker_pdf'});
+loadPdf(function(){
+try{
+var J=window.jspdf.jsPDF,doc=new J({unit:'pt',format:'a4'}),W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),M=48,y=M,TW=W-2*M;
+var cl=function(t){return String(t==null?'':t).replace(/[^\x20-\x7E\u00A0-\u00FF]/g,'?')};
+function need(h){if(y+h>H-M){doc.addPage();y=M}}
+function tx(t,size,bold,color,ind){doc.setFont('helvetica',bold?'bold':'normal');doc.setFontSize(size);doc.setTextColor.apply(doc,color||[15,16,32]);
+var lines=doc.splitTextToSize(cl(t),TW-(ind||0));lines.forEach(function(l){need(size*1.4);doc.text(l,M+(ind||0),y);y+=size*1.4})}
+tx('Website SEO Report',22,true,[109,74,255]);y+=2;
+tx('Knox Tech Care - Free Website SEO Checker',10,false,[95,95,122]);y+=8;
+tx('Page: '+d.finalUrl,11,true);
+tx('Date: '+new Date().toISOString().slice(0,10),10,false,[95,95,122]);y+=6;
+tx('Score: '+d.score+'/100   Passed: '+d.counts.pass+'   Warnings: '+d.counts.warn+'   Failed: '+d.counts.fail,13,true);y+=8;
+var col={fail:[185,28,28],warn:[146,64,14],pass:[21,128,61]};
+d.checks.slice().sort(function(a,b){return ORDER[a.status]-ORDER[b.status]}).forEach(function(c){
+need(60);doc.setDrawColor(225,225,240);doc.line(M,y-4,W-M,y-4);y+=8;
+tx('['+LAB[c.status].toUpperCase()+']  '+c.label,12,true,col[c.status]);
+if(c.value)tx(c.value,10,false,[60,60,80],14);
+if(c.status!=='pass'){tx(c.tip,10,false,[95,95,122],14);var f=FIX[c.id];
+if(f){y+=2;tx('How to fix:',10,true,null,14);f.s.forEach(function(st,i){tx((i+1)+'. '+st,10,false,[40,40,60],24)});
+if(f.c){y+=2;tx('Example:',10,true,null,14);doc.setFont('courier','normal');doc.setFontSize(8.5);doc.setTextColor(40,40,60);
+f.c.split('\n').forEach(function(ln){doc.splitTextToSize(cl(ln),TW-24).forEach(function(l){need(12);doc.text(l,M+24,y);y+=12})})}}}
+y+=4});
+y+=10;tx('This report covers on-page HTML signals only. It does not measure rankings, backlinks, page speed or content added by JavaScript. Generated by knoxtechcare.com/free-ai-tools/seo-checker.html',8.5,false,[95,95,122]);
+var host='page';try{host=new URL(d.finalUrl).hostname.replace(/[^a-z0-9.-]/gi,'')}catch(e){}
+doc.save('seo-report-'+host+'-'+new Date().toISOString().slice(0,10)+'.pdf');
+}catch(e){err.textContent='Could not create the PDF. Please try again.';err.hidden=false}
+pb.disabled=false})}
 form.addEventListener('submit',function(e){
 e.preventDefault();err.hidden=true;out.hidden=true;
 var v=$('seo-url').value.trim();
