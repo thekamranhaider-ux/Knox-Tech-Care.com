@@ -414,3 +414,5 @@ footer .wrap.foot-stack{flex-direction:column;align-items:center;text-align:cent
 .plans .price .amt{font-size:46px}
 .plans .price.featured{border-color:var(--accent2);box-shadow:0 0 0 1px var(--accent2)}
 @media(max-width:860px){.plans{grid-template-columns:1fr;max-width:480px;margin-left:auto;margin-right:auto}}
+
+.article h2{font-size:24px;letter-spacing:-.4px;margin:36px 0 10px;color:var(--ink);line-height:1.2}
