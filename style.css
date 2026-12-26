@@ -444,5 +444,6 @@ footer .wrap.foot-stack{flex-direction:column;align-items:center;text-align:cent
 
 /* comparison table */
 .article table.cmp{width:100%;border-collapse:collapse;margin:18px 0;font-size:15px;display:block;overflow-x:auto}
-.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left;white-space:nowrap}
+.cmp th,.cmp td{border:1px solid var(--line);padding:10px 12px;text-align:left}
+@media(max-width:600px){.article table.cmp{display:table;font-size:13px}.cmp th,.cmp td{padding:8px 6px}}
 .cmp th{background:var(--bg2)}
