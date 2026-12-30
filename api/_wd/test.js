@@ -89,3 +89,24 @@ test('parser handles hostile input quickly', () => {
   assert.equal(p.title, 'T'); assert.deepEqual(p.headings.map((h) => h.text), ['B']); assert.equal(p.internal.length, 1);
   assert.ok(Date.now() - t < 15000, String(Date.now() - t));
 });
+
+test('graceful degradation: no services, then database storage (mock)', async () => {
+  for (const k of ['ANTHROPIC_API_KEY', 'PAGESPEED_API_KEY', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN', 'KV_REST_API_URL', 'KV_REST_API_TOKEN']) delete process.env[k];
+  const store = require('./store'); const { serviceReport } = require('./services');
+  assert.equal(store.backend(), null);
+  assert.deepEqual((await serviceReport()).map((s) => s.state), ['missing', 'optional', 'optional', 'missing']);
+  await store.cacheSet('u', 'v'); assert.equal(await store.cacheGet('u'), 'v');
+  const rows = new Map(); let lose = false;
+  const s = await listen((q, res) => {
+    let b = ''; q.on('data', (c) => (b += c)); q.on('end', () => {
+      if (q.method === 'POST') { const r = JSON.parse(b); if (!lose) rows.set(r.id, r.report); res.statusCode = 201; return res.end(); }
+      const id = (new URL(q.url, 'http://x').searchParams.get('id') || '').slice(3);
+      res.end(JSON.stringify(rows.has(id) ? [{ report: rows.get(id) }] : []));
+    });
+  });
+  process.env.SUPABASE_URL = 'http://127.0.0.1:' + s.address().port; process.env.SUPABASE_SERVICE_ROLE_KEY = 'k';
+  await store.saveReport('a', 'report'); assert.equal(await store.loadReport('a'), 'report');
+  lose = true; await assert.rejects(store.saveReport('b', 'x'), /read-back/);
+  assert.ok(store.verify('t', store.sign('t'))); assert.ok(!store.verify('t', 'é'.repeat(64)));
+  s.close(); assert.equal((await serviceReport())[3].state, 'unavailable');
+});

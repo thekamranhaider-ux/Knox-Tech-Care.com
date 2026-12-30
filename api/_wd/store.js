@@ -8,11 +8,49 @@ async function redis(cmd) {
   if (!r.ok) throw new Error('storage ' + r.status);
   return (await r.json()).result;
 }
-// Reports are signed so only reports produced by this server can be shared.
-const secret = () => process.env.WD_SHARE_SECRET || cfg().token || '';
-const sign = (text) => crypto.createHmac('sha256', secret()).update(text).digest('hex');
-const verify = (text, sig) => typeof sig === 'string' && sig.length === 64 && secret() && crypto.timingSafeEqual(Buffer.from(sign(text)), Buffer.from(sig.padEnd(64).slice(0, 64)));
+// Persistent report storage: Supabase (database) first, else Upstash Redis, else none.
+const sb = () => ({ url: (process.env.SUPABASE_URL || '').replace(/\/$/, ''), key: process.env.SUPABASE_SERVICE_ROLE_KEY });
+const backend = () => (sb().url && sb().key ? 'supabase' : enabled() ? 'redis' : null);
+async function supabase(path, init = {}) {
+  const { url, key } = sb();
+  const headers = { apikey: key, 'content-type': 'application/json', ...init.headers };
+  if (key.startsWith('eyJ')) headers.authorization = 'Bearer ' + key; // legacy JWT keys
+  const r = await fetch(url + '/rest/v1/' + path, { ...init, headers, signal: AbortSignal.timeout(6000) });
+  if (!r.ok) throw new Error('storage ' + r.status);
+  return r;
+}
 const days = () => Math.min(365, Math.max(1, parseInt(process.env.WD_REPORT_DAYS, 10) || 30));
+async function loadReport(id) {
+  if (backend() === 'supabase') {
+    const rows = await (await supabase('wd_reports?select=report&id=eq.' + encodeURIComponent(id) + '&expires_at=gt.' + new Date().toISOString())).json();
+    return rows[0]?.report ?? null;
+  }
+  return redis(['GET', 'wd:r:' + id]);
+}
+// Saves, then reads back, so a link is only handed out when the report can really be retrieved.
+async function saveReport(id, report) {
+  if (backend() === 'supabase') await supabase('wd_reports', { method: 'POST', headers: { prefer: 'return=minimal' }, body: JSON.stringify({ id, report, expires_at: new Date(Date.now() + days() * 86400000).toISOString() }) });
+  else await redis(['SET', 'wd:r:' + id, report, 'EX', days() * 86400]);
+  if ((await loadReport(id)) !== report) throw new Error('storage read-back failed');
+}
+
+// Reports are signed so only reports produced by this server can be shared.
+const secret = () => process.env.WD_SHARE_SECRET || sb().key || cfg().token || '';
+const sign = (text) => crypto.createHmac('sha256', secret()).update(text).digest('hex');
+const verify = (text, sig) => typeof sig === 'string' && /^[0-9a-f]{64}$/.test(sig) && !!secret() && crypto.timingSafeEqual(Buffer.from(sign(text)), Buffer.from(sig));
+
+// Short-lived result cache: Redis when configured, otherwise this server instance only.
+const cache = new Map();
+const ck = (url) => 'wd:c:' + crypto.createHash('sha256').update(url).digest('hex');
+async function cacheGet(url) {
+  if (enabled()) try { const v = await redis(['GET', ck(url)]); if (v) return v; } catch (e) { /* use memory */ }
+  const hit = cache.get(ck(url)); return hit && hit.until > Date.now() ? hit.value : null;
+}
+async function cacheSet(url, value, seconds = 600) {
+  if (cache.size > 50) cache.clear();
+  cache.set(ck(url), { value, until: Date.now() + seconds * 1000 });
+  if (enabled()) try { await redis(['SET', ck(url), value, 'EX', seconds]); } catch (e) { /* optional */ }
+}
 
 const mem = new Map();
 async function limited(key, max, seconds) {
@@ -27,4 +65,4 @@ async function limited(key, max, seconds) {
   if (mem.size > 5000) mem.clear();
   return list.length > max;
 }
-module.exports = { enabled, redis, sign, verify, days, limited };
+module.exports = { enabled, redis, backend, supabase, loadReport, saveReport, sign, verify, days, limited, cacheGet, cacheSet };

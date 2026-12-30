@@ -31,7 +31,7 @@
   }
   const list = (title, items) => items && items.length ? [el('h3', {}, title), el('ul', {}, items.map((x) => el('li', {}, x)))] : [];
   function aiBlock(ai) {
-    if (!ai.available) return el('div', { class: 'wd-card' }, el('h2', {}, 'AI diagnosis'), el('p', {}, 'Unavailable: ' + ai.reason + ' The checks below are still real results from your pages.'));
+    if (!ai.available) return el('div', { class: 'wd-card' }, el('h2', {}, 'AI diagnosis'), el('p', {}, 'AI diagnosis is temporarily unavailable. ' + ai.reason + ' The checks below are still real results from your pages.'));
     const a = ai.contentAssessment;
     return el('div', { class: 'wd-card' }, el('h2', {}, 'AI diagnosis'), el('p', {}, 'Written by Claude from the scan data. Review before using.'),
       el('h3', {}, 'Executive summary'), el('p', {}, ai.executiveSummary),
@@ -61,7 +61,7 @@
         el('button', { type: 'button', class: 'wd-btn', onclick: pdf }, 'Download PDF report'),
         !shared && signature && el('button', { type: 'button', class: 'wd-btn wd-ghost', onclick: share }, 'Create share link'),
         shared && el('button', { type: 'button', class: 'wd-btn wd-ghost', onclick: (e) => { copy(location.href, e.target); track('wd_share_copy'); } }, 'Copy report link')),
-      el('p', { id: 'wd-share' }, !shared && !signature ? 'Share links are not configured on this server yet.' : ''),
+      el('p', { id: 'wd-share' }, !shared && !signature ? 'Report sharing is not available right now. You can still download the PDF.' : ''),
       aiBlock(r.ai),
       el('h2', {}, 'Performance measurements'),
       perf.available ? el('div', { class: 'wd-card' }, el('p', {}, 'Measured by ' + perf.source + '.'),
@@ -125,7 +125,7 @@
       const res = await fetch('/api/website-doctor/audit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url, website: form.elements.website.value }) });
       const j = await res.json().catch(() => ({ error: 'The scan took too long or the server failed. Please try again.' }));
       if (!res.ok || !j.report) throw new Error(j.error || 'The audit failed.');
-      signature = j.signature; render(JSON.parse(j.report), false); say('Audit complete.'); track('wd_scan_complete');
+      signature = j.signature; render(JSON.parse(j.report), false); say(j.cached ? 'Audit complete (saved result from the last 10 minutes).' : 'Audit complete.'); track('wd_scan_complete');
       results.scrollIntoView();
     } catch (err) { say(err.message || 'The audit failed.', true); track('wd_scan_error'); }
     btn.disabled = false;
@@ -138,5 +138,13 @@
       render(JSON.parse(j.report), true); say('');
     } catch (e) { say(e.message || 'Report not found.', true); }
   }
+  async function services() {
+    try {
+      const res = await fetch('/api/website-doctor/status'); const j = await res.json(); if (!res.ok) throw new Error(j.error);
+      results.replaceChildren(el('section', {}, el('div', { class: 'wd-wrap' }, j.services.map((x) => el('div', { class: 'wd-card' }, el('h3', {}, x.name), el('p', {}, el('span', { class: 'wd-badge ' + ({ configured: 'wd-pass', missing: 'wd-high', unavailable: 'wd-critical' }[x.state] || '') }, x.state), x.detail))))));
+      results.hidden = false; say('Checked ' + new Date(j.checkedAt).toLocaleString());
+    } catch (e) { say(e.message || 'Status is unavailable.', true); }
+  }
   if (document.body.dataset.shared) load();
+  if (document.body.dataset.status) services();
 })();
