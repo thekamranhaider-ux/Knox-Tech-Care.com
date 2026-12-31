@@ -80,7 +80,7 @@
     return el('div', { class: 'wd-col wd-col-' + kind },
       el('h3', {}, title + ' (' + items.length + ')'),
       items.length ? items.slice(0, 3).map((c) => el('button', { type: 'button', class: 'wd-item', onclick: () => reveal('wd-c-' + c.id) },
-        el('b', {}, c.label), el('small', {}, c.status === 'pass' ? 'Passed' : priority[c.severity] + ' · ' + c.difficulty))) : el('p', {}, 'None.'),
+        el('b', {}, c.label), el('small', {}, el('span', { class: 'wd-badge ' + (c.status === 'pass' ? 'wd-pass' : 'wd-' + c.severity) }, c.status === 'pass' ? 'Passed' : priority[c.severity]), c.status !== 'pass' && c.difficulty))) : el('p', {}, 'None.'),
       more > 0 && el('button', { type: 'button', class: 'wd-more', onclick: () => reveal(target) }, 'See ' + more + ' more'));
   }
   function render(r, shared) {
@@ -162,7 +162,8 @@
     if (r.ai.available) r.ai.actionPlan.forEach((a, i) => line((i + 1) + '. [' + a.priority + '] ' + a.task + ' - ' + a.how, 10));
     else bad.slice(0, 10).forEach((c, i) => line((i + 1) + '. [' + priority[c.severity] + '] ' + c.fix, 10));
     head('Issues and recommendations');
-    bad.forEach((c) => { y += 6; line(priority[c.severity] + ' - ' + c.label, 11, true); line('Found: ' + c.found, 9); line('Fix: ' + c.fix, 9); if (c.example) line('Example: ' + c.example, 9); });
+    const ink = { critical: [185, 28, 28], high: [194, 65, 12], medium: [133, 100, 4], low: [30, 58, 138] };
+    bad.forEach((c) => { y += 6; line(priority[c.severity] + ' - ' + c.label, 11, true, ink[c.severity]); line('Found: ' + c.found, 9); line('Fix: ' + c.fix, 9); if (c.example) line('Example: ' + c.example, 9); });
     head('Note'); line('Automated check of a sample of public pages. Not a penetration test or a ranking guarantee.', 9);
     doc.save('website-doctor-' + new URL(r.url).hostname + '.pdf');
     track('wd_pdf_download');
