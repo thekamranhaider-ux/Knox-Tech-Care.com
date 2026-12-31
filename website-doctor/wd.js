@@ -12,7 +12,6 @@
   }
   const track = (name) => { try { window.gtag && window.gtag('event', name); } catch (e) { /* analytics optional */ } };
   const say = (msg, err) => { status.textContent = msg; status.classList.toggle('err', !!err); };
-  const colour = (v) => (v >= 80 ? '#12805c' : v >= 50 ? '#F97316' : '#d92d20');
   const priority = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low' };
   const order = { critical: 0, high: 1, medium: 2, low: 3 };
   async function copy(text, btn) {
@@ -43,6 +42,47 @@
       list('Content quality', ['Clarity: ' + a.clarity, 'Readability: ' + a.readability, 'Relevance: ' + a.relevance, 'Organisation: ' + a.organization]),
       list('Missing information', a.missingInformation), list('Helpful content ideas', a.opportunities));
   }
+  // Static SVG shapes; text goes in through textContent, like el().
+  function svg(tag, attrs, text) {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  const tone = (v) => (v >= 80 ? '#15803d' : v >= 50 ? '#c2410c' : '#b91c1c');
+  function gauge(score) {
+    const arc = 'M30 150 A110 110 0 0 1 250 150', base = { d: arc, fill: 'none', 'stroke-width': 24, 'stroke-linecap': 'round' };
+    const label = score == null ? 'Not measured' : score >= 80 ? 'Good' : score >= 50 ? 'Needs work' : 'Poor';
+    const g = svg('svg', { class: 'wd-gauge', viewBox: '0 0 280 170', role: 'img', 'aria-label': 'Overall score ' + (score == null ? 'not measured' : score + ' out of 100, ' + label) });
+    g.append(svg('path', { ...base, stroke: '#3a3b55' }));
+    if (score > 0) g.append(svg('path', { ...base, stroke: score >= 80 ? '#4ade80' : score >= 50 ? '#F97316' : '#f87171', 'stroke-dasharray': (score * 3.456) + ' 346' }));
+    g.append(svg('text', { x: 140, y: 138, 'text-anchor': 'middle', 'font-size': 56, 'font-weight': 700, fill: '#fff' }, score == null ? '–' : score),
+      svg('text', { x: 140, y: 166, 'text-anchor': 'middle', 'font-size': 14, fill: '#d6d3f0' }, label));
+    return g;
+  }
+  function dial(label, v) {
+    const g = svg('svg', { viewBox: '0 0 100 100', width: 100, height: 100, role: 'img', 'aria-label': label + ' ' + (v ?? 'not available') });
+    const ring = { cx: 50, cy: 50, r: 42, fill: 'none', 'stroke-width': 8 };
+    g.append(svg('circle', { ...ring, stroke: '#ede9ff' }));
+    if (v > 0) g.append(svg('circle', { ...ring, stroke: tone(v), 'stroke-dasharray': (v * 2.639) + ' 264', transform: 'rotate(-90 50 50)' }));
+    g.append(svg('text', { x: 50, y: 59, 'text-anchor': 'middle', 'font-size': 26, fill: '#171827' }, v ?? 'N/A'));
+    return el('div', {}, g, el('div', {}, label));
+  }
+  function reveal(id) {
+    const n = document.getElementById(id);
+    if (!n) return;
+    for (let d = n.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
+    n.scrollIntoView({ block: 'start' });
+    (n.querySelector('summary') || n).focus({ preventScroll: true });
+  }
+  function column(kind, title, items, target) {
+    const more = items.length - 3;
+    return el('div', { class: 'wd-col wd-col-' + kind },
+      el('h3', {}, title + ' (' + items.length + ')'),
+      items.length ? items.slice(0, 3).map((c) => el('button', { type: 'button', class: 'wd-item', onclick: () => reveal('wd-c-' + c.id) },
+        el('b', {}, c.label), el('small', {}, c.status === 'pass' ? 'Passed' : priority[c.severity] + ' · ' + c.difficulty))) : el('p', {}, 'None.'),
+      more > 0 && el('button', { type: 'button', class: 'wd-more', onclick: () => reveal(target) }, 'See ' + more + ' more'));
+  }
   function render(r, shared) {
     current = r;
     const bad = r.checks.filter((c) => c.status !== 'pass').sort((a, b) => order[a.severity] - order[b.severity]);
@@ -50,26 +90,38 @@
     const warnings = bad.filter((c) => !critical.includes(c));
     const passed = r.checks.filter((c) => c.status === 'pass');
     const perf = r.performance;
-    const group = (title, items) => [el('h2', {}, title + ' (' + items.length + ')'), items.length ? items.map(card) : el('p', {}, 'None.')];
-    results.replaceChildren(el('section', {}, el('div', { class: 'wd-wrap' },
-      el('h2', {}, 'Website Health Score'),
-      el('p', {}, r.url + ' · ' + new Date(r.date).toLocaleDateString() + ' · ' + r.pagesScanned.length + ' page(s) scanned'),
-      el('div', { class: 'wd-ring', style: '--v:' + (r.overall || 0) + ';--c:' + colour(r.overall || 0), role: 'img', 'aria-label': 'Overall score ' + r.overall + ' out of 100' }, el('span', {}, r.overall == null ? '–' : String(r.overall))),
-      r.coverage < 100 && el('p', {}, 'Based on ' + r.coverage + '% of the scoring weight; unmeasured categories are excluded.'),
-      el('div', { class: 'wd-scores' }, r.categories.map((c) => el('div', { class: 'wd-card' }, el('div', { class: 'wd-num' }, c.score == null ? 'N/A' : String(c.score)), el('div', {}, c.label), c.score == null ? el('small', {}, 'Not measured') : el('div', { class: 'wd-bar' }, el('i', { style: 'width:' + c.score + '%' }))))),
-      el('div', { class: 'wd-actions' },
-        el('button', { type: 'button', class: 'wd-btn', onclick: pdf }, 'Download PDF report'),
-        !shared && signature && el('button', { type: 'button', class: 'wd-btn wd-ghost', onclick: share }, 'Create share link'),
-        shared && el('button', { type: 'button', class: 'wd-btn wd-ghost', onclick: (e) => { copy(location.href, e.target); track('wd_share_copy'); } }, 'Copy report link')),
-      el('p', { id: 'wd-share' }, !shared && !signature ? 'Report sharing is not available right now. You can still download the PDF.' : ''),
-      aiBlock(r.ai),
-      el('h2', {}, 'Performance measurements'),
-      perf.available ? el('div', { class: 'wd-card' }, el('p', {}, 'Measured by ' + perf.source + '.'),
-        el('ul', {}, Object.entries(perf.metrics).map(([k, v]) => el('li', {}, k + ': ' + (v || 'not available'))), el('li', {}, 'Best practices score: ' + (perf.scores.bestPractices ?? 'N/A')), el('li', {}, 'Lighthouse SEO score: ' + (perf.scores.seo ?? 'N/A'))),
-        list('Opportunities (estimates)', perf.issues.map((i) => i.title + (i.value ? ' — ' + i.value : ''))))
-        : el('p', {}, 'Unavailable: ' + perf.reason),
-      group('Critical and high-priority issues', critical), group('Warnings', warnings), group('Passed checks', passed),
-      el('p', {}, el('small', {}, 'This is an automated check of a sample of public pages. It reads server HTML, so content added by JavaScript may be missed. It is not a penetration test and does not guarantee rankings or conversions.')))));
+    const finding = (c) => { const n = card(c); n.id = 'wd-c-' + c.id; return n; };
+    const group = (id, title, items) => [el('h3', { id, tabindex: '-1' }, title + ' (' + items.length + ')'), items.length ? items.map(finding) : el('p', {}, 'None.')];
+    const panel = (title, ...kids) => el('div', { class: 'wd-panel' }, el('h2', {}, title), ...kids);
+    results.replaceChildren(el('div', { class: 'wd-dash' },
+      el('div', { class: 'wd-dhead' }, el('div', { class: 'wd-wrap' }, gauge(r.overall),
+        el('div', { class: 'wd-dtext' },
+          el('h2', {}, 'Your site health report'),
+          el('p', {}, r.url + ' · ' + new Date(r.date).toLocaleDateString() + ' · ' + r.pagesScanned.length + ' page(s) scanned'),
+          el('p', {}, critical.length + ' to fix now, ' + warnings.length + ' to fix next and ' + passed.length + ' passed checks.'),
+          r.coverage < 100 && el('p', {}, 'Based on ' + r.coverage + '% of the scoring weight; unmeasured categories are excluded.'),
+          el('div', { class: 'wd-actions' },
+            el('button', { type: 'button', class: 'wd-btn', onclick: pdf }, 'Download PDF report'),
+            !shared && signature && el('button', { type: 'button', class: 'wd-btn wd-ghost', onclick: share }, 'Create share link'),
+            shared && el('button', { type: 'button', class: 'wd-btn wd-ghost', onclick: (e) => { copy(location.href, e.target); track('wd_share_copy'); } }, 'Copy report link')),
+          el('p', { id: 'wd-share' }, !shared && !signature ? 'Report sharing is not available right now. You can still download the PDF.' : '')))),
+      el('div', { class: 'wd-wrap wd-body' },
+        panel('Mobile speed test', perf.available ? [
+          el('p', {}, 'Measured by ' + perf.source + '.'),
+          el('div', { class: 'wd-dials' }, dial('Performance', perf.scores.performance), dial('Accessibility', perf.scores.accessibility), dial('Best practices', perf.scores.bestPractices), dial('SEO (Lighthouse)', perf.scores.seo)),
+          el('ul', { class: 'wd-metrics' }, Object.entries(perf.metrics).map(([k, v]) => el('li', {}, el('span', {}, k), el('b', {}, v || 'not available')))),
+          list('Opportunities (estimates)', perf.issues.map((i) => i.title + (i.value ? ' — ' + i.value : '')))]
+          : el('p', {}, 'Unavailable: ' + perf.reason)),
+        panel('Category scores', el('div', { class: 'wd-cats' }, r.categories.map((c) => el('div', {},
+          el('div', { class: 'wd-catrow' }, el('span', {}, c.label), el('b', {}, c.score == null ? 'Not measured' : String(c.score))),
+          el('div', { class: 'wd-bar' }, c.score != null && el('i', { style: 'width:' + c.score + '%;background:' + tone(c.score) })))))),
+        el('div', { class: 'wd-cols' },
+          column('now', 'Fix now', critical, 'wd-g-now'),
+          column('next', 'Fix next', warnings, 'wd-g-next'),
+          column('ok', 'Passed', passed, 'wd-g-ok')),
+        aiBlock(r.ai),
+        panel('Findings', group('wd-g-now', 'Critical and high-priority issues', critical), group('wd-g-next', 'Warnings', warnings), el('details', { id: 'wd-g-ok', class: 'wd-passed' }, el('summary', {}, 'Passed checks (' + passed.length + ')'), passed.map(finding))),
+        el('p', {}, el('small', {}, 'This is an automated check of a sample of public pages. It reads server HTML, so content added by JavaScript may be missed. It is not a penetration test and does not guarantee rankings or conversions.')))));
     results.hidden = false;
   }
   async function share() {
